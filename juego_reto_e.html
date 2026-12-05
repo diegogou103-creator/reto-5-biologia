@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Juego: Gene Drive ¿salvador o desastre?</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #0d1b2a; color: #e0e1dd;
+         display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+  .juego { background: #1b263b; padding: 30px; border-radius: 14px; max-width: 600px; width: 90%;
+           box-shadow: 0 0 30px #415a77; }
+  h1 { color: #a8dadc; text-align: center; font-size: 22px; }
+  .pregunta { background: #415a77; padding: 15px; border-radius: 8px; margin: 15px 0; }
+  button { display: block; width: 100%; margin: 8px 0; padding: 12px; border: none;
+           border-radius: 8px; background: #778da9; color: white; font-size: 15px; cursor: pointer; }
+  button:hover { background: #a8dadc; color: #0d1b2a; }
+  .correcto { background: #2a9d8f !important; }
+  .incorrecto { background: #e63946 !important; }
+  .feedback { margin-top: 10px; font-size: 14px; font-style: italic; color: #f1faee; }
+  .marcador { text-align: center; font-size: 18px; margin-top: 20px; color: #a8dadc; }
+</style>
+</head>
+<body>
+<div class="juego">
+  <h1>Gene Drive: ¿salvador o desastre ecológico?</h1>
+  <p>Eres el asesor científico de la comunidad selvática. Responde correctamente. Tres errores y la liberación se hace sin evaluación de riesgos.</p>
+  <div id="contenedor"></div>
+  <div class="marcador" id="marcador">Correctas: 0 | Errores: 0</div>
+</div>
+<script>
+const preguntas = [
+  {p: "¿En qué fase del ciclo de vida del Anopheles se interrumpe la reproducción?",
+   o: ["En el adulto macho", "En la hembra adulta que pone huevos", "En la pupa"], c: 1,
+   f: "Correcto: el Gene Drive esteriliza hembras, que son las que ponen huevos."},
+  {p: "¿Por qué el Anopheles es un vector biológico y no solo mecánico?",
+   o: ["Porque transporta el parásito sin que se reproduzca", "Porque el Plasmodium se reproduce sexualmente dentro del mosquito", "Porque se alimenta de néctar"], c: 1,
+   f: "Correcto: el parásito completa su ciclo sexual en el mosquito."},
+  {p: "En la herencia mendeliana normal, ¿qué probabilidad tiene un heterocigoto de transmitir una mutación?",
+   o: ["100%", "50%", "25%"], c: 1,
+   f: "Correcto: el Gene Drive eleva esa probabilidad a casi 100%."},
+  {p: "¿Qué hace la nucleasa Cas9 en el Gene Drive?",
+   o: ["Corta el cromosoma homólogo normal para que se copie la mutación", "Impide que el mosquito ponga huevos", "Aumenta la diversidad genética"], c: 0,
+   f: "Correcto: el corte fuerza la copia del gen impulsor."},
+  {p: "Si el mosquito desaparece, ¿qué ocurre con las aves y anfibios que comen larvas?",
+   o: ["No les afecta", "Pueden perder una fuente de alimento y reducir sus poblaciones", "Aumentan inmediatamente"], c: 1,
+   f: "Correcto: las cascadas tróficas son un riesgo real."},
+  {p: "El ODS 3 (Salud) se beneficia, pero ¿qué meta del ODS 15 entra en conflicto?",
+   o: ["La conservación de la biodiversidad", "La energía renovable", "La infraestructura"], c: 0,
+   f: "Correcto: erradicar una especie choca con la conservación."}
+];
+let idx = 0, correctas = 0, errores = 0;
+const cont = document.getElementById("contenedor");
+const marc = document.getElementById("marcador");
+function render() {
+  if (idx >= preguntas.length || errores >= 3) {
+    cont.innerHTML = `<div class="pregunta"><h2>Fin del juego</h2>
+      <p>${correctas >= 5 ? "¡Asesor científico! Entiendes que el Gene Drive requiere evaluación ecológica." :
+         correctas >= 3 ? "Aprendiz de comité: revisa el ciclo de vida y las cascadas tróficas." :
+         "Mosquito sin brújula: la liberación sin evaluación sería un riesgo."}</p></div>`;
+    return;
+  }
+  const q = preguntas[idx];
+  cont.innerHTML = `<div class="pregunta"><strong>${idx + 1}. ${q.p}</strong></div>`;
+  q.o.forEach((op, i) => {
+    const b = document.createElement("button");
+    b.textContent = op;
+    b.onclick = () => {
+      if (i === q.c) { b.classList.add("correcto"); correctas++; }
+      else { b.classList.add("incorrecto"); errores++; }
+      cont.innerHTML += `<div class="feedback">${q.f}</div>`;
+      marc.textContent = `Correctas: ${correctas} | Errores: ${errores}`;
+      idx++;
+      setTimeout(render, 1400);
+    };
+    cont.appendChild(b);
+  });
+}
+render();
+</script>
+</body>
+</html>
